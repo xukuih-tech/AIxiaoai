@@ -1,0 +1,38 @@
+name: Train (reinforcement learning)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"   # 保险：万一接力断了，每 6 小时再起一次
+concurrency:
+  group: train
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - name: Train
+        run: |
+          nproc
+          python training/rl_train.py work 320
+      - name: Save weights and log
+        if: always()
+        run: |
+          git config user.name "train-bot"; git config user.email "train-bot@users.noreply.github.com"
+          git add weights results
+          git commit -m "training checkpoint" || echo "nothing to commit"
+          git pull --rebase -X ours origin ${{ github.ref_name }} || true
+          git push || true
+      - name: Chain next run
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run train.yml --ref ${{ github.ref_name }}
