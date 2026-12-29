@@ -64,12 +64,12 @@ def parallel(cmds):
     return outs
 
 def evaluate(a, b, deals, seed):
-    per = max(1, deals // PROCS)
-    rs = [json.loads(o) for o in parallel([("training/eval.mjs", a, b, per, seed * 1000 + i) for i in range(PROCS)])]
-    k = len(rs)
-    return {"scorePerGame": round(sum(r["scorePerGame"] for r in rs) / k, 3),
-            "ci95": round(1.96 * (sum((r["ci95"] / 1.96) ** 2 for r in rs) ** .5) / k, 3),
-            "winRate": round(sum(r["winRate"] for r in rs) / k, 4), "games": sum(r["games"] for r in rs)}
+    """真实规则（十局一轮）下 a 对 b。deals 约等于局数的一半；每轮 20 局（两个座位）。"""
+    rounds = max(PROCS, deals // 10); per = max(1, rounds // PROCS)
+    rs = [json.loads(o) for o in parallel([("training/duel-rules.mjs", "net:" + a, "net:" + b, per, seed, i * per) for i in range(PROCS)])]
+    n = sum(r["rounds"] for r in rs); sm = sum(r["sum"] for r in rs); sq = sum(r["sumsq"] for r in rs)
+    mean = sm / n; sd = ((sq - n * mean * mean) / (n - 1)) ** .5
+    return {"scorePerGame": round(mean, 3), "ci95": round(1.96 * sd / n ** .5, 3), "games": n * 20}
 
 def log(rec):
     rec["time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
@@ -90,12 +90,12 @@ def main():
     log({"event": "start", "procs": PROCS, "games_so_far": st["games"], "promotions": st["promotions"]})
     while time.time() - start < MINUTES * 60:
         st["round"] += 1; it = st["round"]; t0 = time.time()
-        per = GAMES // PROCS
+        per = GAMES // 10 // PROCS            # 每个进程打多少轮（每轮 10 局）
         files = [os.path.join(WORK, f"r{i}.bin") for i in range(PROCS)]
         parallel([("training/rl-gen.mjs", cur, best, per, it * 1000 + i, EPS, LEAGUE, files[i]) for i in range(PROCS)])
         data = np.concatenate([np.fromfile(f, np.float32).reshape(-1, 355) for f in files]).astype(np.float16)
         idx = (pos + np.arange(len(data))) % CAP; buf[idx] = data; pos = (pos + len(data)) % CAP; size = min(size + len(data), CAP)
-        st["games"] += per * PROCS; tgen = time.time() - t0
+        st["games"] += per * PROCS * 10; tgen = time.time() - t0
         loss = 0.0
         if size >= MINROWS:
             for _ in range(STEPS):
