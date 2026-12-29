@@ -215,3 +215,57 @@
 {"round": 208, "games": 12480000, "rows": 3000000, "loss": 0.0999, "genSec": 71, "roundSec": 77, "time": "2026-12-29 08:20:14"}
 {"round": 209, "games": 12540000, "rows": 3000000, "loss": 0.0975, "genSec": 70, "roundSec": 76, "time": "2026-12-29 08:21:30"}
 {"event": "end", "rounds": 209, "games": 12540000, "promotions": 0, "time": "2026-12-29 08:21:30"}
+{"event": "start", "procs": 4, "games_so_far": 12540000, "promotions": 0, "time": "2026-12-29 08:21:49"}
+{"round": 210, "games": 12600000, "rows": 360783, "loss": 0.0934, "genSec": 59, "roundSec": 64, "curVsBest": {"scorePerGame": -0.162, "ci95": 0.152, "games": 8000}, "reverted": true, "time": "2026-12-29 08:23:01"}
+{"round": 211, "games": 12660000, "rows": 725446, "loss": 0.0993, "genSec": 56, "roundSec": 61, "time": "2026-12-29 08:24:02"}
+{"round": 212, "games": 12720000, "rows": 1083866, "loss": 0.0979, "genSec": 55, "roundSec": 60, "time": "2026-12-29 08:25:02"}
+{"round": 213, "games": 12780000, "rows": 1444412, "loss": 0.0909, "genSec": 55, "roundSec": 60, "time": "2026-12-29 08:26:02"}
+{"round": 214, "games": 12840000, "rows": 1806658, "loss": 0.0921, "genSec": 58, "roundSec": 63, "time": "2026-12-29 08:27:05"}
+{"round": 215, "games": 12900000, "rows": 2165893, "loss": 0.0938, "genSec": 54, "roundSec": 59, "curVsBest": {"scorePerGame": -0.244, "ci95": 0.148, "games": 8000}, "reverted": true, "time": "2026-12-29 08:28:12"}
+{"round": 216, "games": 12960000, "rows": 2531711, "loss": 0.0976, "genSec": 61, "roundSec": 66, "time": "2026-12-29 08:29:18"}
+{"round": 217, "games": 13020000, "rows": 2891036, "loss": 0.0954, "genSec": 59, "roundSec": 65, "time": "2026-12-29 08:30:22"}
+{"round": 218, "games": 13080000, "rows": 3000000, "loss": 0.0946, "genSec": 59, "roundSec": 66, "time": "2026-12-29 08:31:29"}
+{"round": 219, "games": 13140000, "rows": 3000000, "loss": 0.0971, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:32:33"}
+{"round": 220, "games": 13200000, "rows": 3000000, "loss": 0.0927, "genSec": 57, "roundSec": 61, "curVsBest": {"scorePerGame": -0.164, "ci95": 0.128, "games": 8000}, "reverted": true, "time": "2026-12-29 08:33:42"}
+{"round": 221, "games": 13260000, "rows": 3000000, "loss": 0.0929, "genSec": 63, "roundSec": 68, "time": "2026-12-29 08:34:50"}
+{"round": 222, "games": 13320000, "rows": 3000000, "loss": 0.0981, "genSec": 55, "roundSec": 60, "time": "2026-12-29 08:35:50"}
+{"round": 223, "games": 13380000, "rows": 3000000, "loss": 0.1051, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:36:54"}
+{"round": 224, "games": 13440000, "rows": 3000000, "loss": 0.0968, "genSec": 54, "roundSec": 59, "time": "2026-12-29 08:37:53"}
+{"round": 225, "games": 13500000, "rows": 3000000, "loss": 0.0981, "genSec": 54, "roundSec": 59, "curVsBest": {"scorePerGame": -0.202, "ci95": 0.138, "games": 8000}, "reverted": true, "time": "2026-12-29 08:39:00"}
+{"round": 226, "games": 13560000, "rows": 3000000, "loss": 0.0971, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:40:04"}
+{"round": 227, "games": 13620000, "rows": 3000000, "loss": 0.1038, "genSec": 57, "roundSec": 63, "time": "2026-12-29 08:41:07"}
+{"round": 228, "games": 13680000, "rows": 3000000, "loss": 0.0923, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:42:10"}
+{"round": 229, "games": 13740000, "rows": 3000000, "loss": 0.0948, "genSec": 59, "roundSec": 63, "time": "2026-12-29 08:43:14"}
+{"round": 230, "games": 13800000, "rows": 3000000, "loss": 0.0959, "genSec": 59, "roundSec": 64, "curVsBest": {"scorePerGame": -0.207, "ci95": 0.141, "games": 8000}, "reverted": true, "time": "2026-12-29 08:44:26"}
+{"round": 231, "games": 13860000, "rows": 3000000, "loss": 0.0975, "genSec": 60, "roundSec": 66, "time": "2026-12-29 08:45:31"}
+{"round": 232, "games": 13920000, "rows": 3000000, "loss": 0.1041, "genSec": 56, "roundSec": 61, "time": "2026-12-29 08:46:32"}
+{"round": 233, "games": 13980000, "rows": 3000000, "loss": 0.0995, "genSec": 54, "roundSec": 59, "time": "2026-12-29 08:47:31"}
+{"round": 234, "games": 14040000, "rows": 3000000, "loss": 0.1023, "genSec": 58, "roundSec": 63, "time": "2026-12-29 08:48:35"}
+{"round": 235, "games": 14100000, "rows": 3000000, "loss": 0.0964, "genSec": 54, "roundSec": 59, "curVsBest": {"scorePerGame": -0.273, "ci95": 0.141, "games": 8000}, "reverted": true, "time": "2026-12-29 08:49:41"}
+{"round": 236, "games": 14160000, "rows": 3000000, "loss": 0.103, "genSec": 56, "roundSec": 60, "time": "2026-12-29 08:50:41"}
+{"round": 237, "games": 14220000, "rows": 3000000, "loss": 0.0966, "genSec": 58, "roundSec": 64, "time": "2026-12-29 08:51:45"}
+{"round": 238, "games": 14280000, "rows": 3000000, "loss": 0.1022, "genSec": 55, "roundSec": 60, "time": "2026-12-29 08:52:45"}
+{"round": 239, "games": 14340000, "rows": 3000000, "loss": 0.0948, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:53:48"}
+{"round": 240, "games": 14400000, "rows": 3000000, "loss": 0.0982, "genSec": 54, "roundSec": 59, "curVsBest": {"scorePerGame": -0.255, "ci95": 0.151, "games": 8000}, "reverted": true, "time": "2026-12-29 08:54:55"}
+{"round": 241, "games": 14460000, "rows": 3000000, "loss": 0.098, "genSec": 56, "roundSec": 61, "time": "2026-12-29 08:55:56"}
+{"round": 242, "games": 14520000, "rows": 3000000, "loss": 0.0965, "genSec": 54, "roundSec": 60, "time": "2026-12-29 08:56:55"}
+{"round": 243, "games": 14580000, "rows": 3000000, "loss": 0.0935, "genSec": 59, "roundSec": 64, "time": "2026-12-29 08:58:00"}
+{"round": 244, "games": 14640000, "rows": 3000000, "loss": 0.098, "genSec": 58, "roundSec": 62, "time": "2026-12-29 08:59:02"}
+{"round": 245, "games": 14700000, "rows": 3000000, "loss": 0.0987, "genSec": 57, "roundSec": 62, "curVsBest": {"scorePerGame": -0.174, "ci95": 0.118, "games": 8000}, "reverted": true, "time": "2026-12-29 09:00:11"}
+{"round": 246, "games": 14760000, "rows": 3000000, "loss": 0.0985, "genSec": 60, "roundSec": 65, "time": "2026-12-29 09:01:16"}
+{"round": 247, "games": 14820000, "rows": 3000000, "loss": 0.0941, "genSec": 61, "roundSec": 66, "time": "2026-12-29 09:02:22"}
+{"round": 248, "games": 14880000, "rows": 3000000, "loss": 0.0938, "genSec": 58, "roundSec": 63, "time": "2026-12-29 09:03:25"}
+{"round": 249, "games": 14940000, "rows": 3000000, "loss": 0.0979, "genSec": 58, "roundSec": 63, "time": "2026-12-29 09:04:29"}
+{"round": 250, "games": 15000000, "rows": 3000000, "loss": 0.0974, "genSec": 59, "roundSec": 63, "curVsBest": {"scorePerGame": -0.219, "ci95": 0.134, "games": 8000}, "reverted": true, "time": "2026-12-29 09:05:39"}
+{"round": 251, "games": 15060000, "rows": 3000000, "loss": 0.0946, "genSec": 60, "roundSec": 65, "time": "2026-12-29 09:06:44"}
+{"round": 252, "games": 15120000, "rows": 3000000, "loss": 0.0987, "genSec": 58, "roundSec": 64, "time": "2026-12-29 09:07:48"}
+{"round": 253, "games": 15180000, "rows": 3000000, "loss": 0.1006, "genSec": 57, "roundSec": 62, "time": "2026-12-29 09:08:50"}
+{"round": 254, "games": 15240000, "rows": 3000000, "loss": 0.0935, "genSec": 57, "roundSec": 62, "time": "2026-12-29 09:09:53"}
+{"round": 255, "games": 15300000, "rows": 3000000, "loss": 0.0935, "genSec": 58, "roundSec": 63, "curVsBest": {"scorePerGame": -0.27, "ci95": 0.137, "games": 8000}, "reverted": true, "time": "2026-12-29 09:11:03"}
+{"round": 256, "games": 15360000, "rows": 3000000, "loss": 0.0959, "genSec": 56, "roundSec": 60, "time": "2026-12-29 09:12:04"}
+{"round": 257, "games": 15420000, "rows": 3000000, "loss": 0.0961, "genSec": 58, "roundSec": 64, "time": "2026-12-29 09:13:07"}
+{"round": 258, "games": 15480000, "rows": 3000000, "loss": 0.0995, "genSec": 54, "roundSec": 60, "time": "2026-12-29 09:14:07"}
+{"round": 259, "games": 15540000, "rows": 3000000, "loss": 0.0959, "genSec": 55, "roundSec": 59, "time": "2026-12-29 09:15:06"}
+{"round": 260, "games": 15600000, "rows": 3000000, "loss": 0.0923, "genSec": 55, "roundSec": 59, "curVsBest": {"scorePerGame": -0.244, "ci95": 0.136, "games": 8000}, "reverted": true, "time": "2026-12-29 09:16:13"}
+{"round": 261, "games": 15660000, "rows": 3000000, "loss": 0.1034, "genSec": 56, "roundSec": 62, "time": "2026-12-29 09:17:15"}
+{"event": "end", "rounds": 261, "games": 15660000, "promotions": 0, "time": "2026-12-29 09:17:15"}
