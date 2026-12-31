@@ -58,14 +58,16 @@ function simulate(view, first, opponent, winBonus = 0) {
 
 // options: top 进入模拟的出法数；worlds 最多模拟几种对手牌；ms 思考时间上限；prior 模型原分数的权重
 export function decideWithRollouts(view, options = {}) {
-  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0 } = options;
+  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0, perType = false } = options;
   // margin：网络给第一名比第二名高出这么多分（单位：局分）就不再搜索，直接用网络的选择（0 = 关）。
   // early：已经模拟了至少 12 种对手牌，且领先者领先第二名超过 early 倍误差就提前结束（0 = 关）。
   const moves = engine.legal(view.hand, view.oppN, view.last, 6).filter(m => !view.forceSpadeThree || m.c[0] > 0);
   if (moves.length < 2) return { m: moves[0] || null, why: moves.length ? "只有这一种合法出法，不用算" : "没有能管上的牌，只能不要" };
   const done = moves.find(m => m.n === engine.sum(view.hand));
   if (done) return { m: done, why: "这一手能直接出完" };
-  const list = moves.map(m => ({ m, q: engine.value(view, m), total: 0 })).sort((a, b) => b.q - a.q).slice(0, top);
+  let list = moves.map(m => ({ m, q: engine.value(view, m), total: 0 })).sort((a, b) => b.q - a.q);
+  if (perType) { const seen = new Set(list.slice(0, top).map(x => x.m.t)); const extra = []; for (const it of list.slice(top)) if (!seen.has(it.m.t)) { seen.add(it.m.t); extra.push(it); } list = list.slice(0, top).concat(extra); }
+  else list = list.slice(0, top);
   if (margin > 0 && list.length > 1 && (list[0].q - list[1].q) * 20 > margin)
     return { m: list[0].m, net: true, worlds: 0, skipped: true, list: [] };
   const end = Date.now() + ms;

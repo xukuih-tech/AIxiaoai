@@ -8,11 +8,11 @@ import { playRound } from "./round.mjs";
 
 const [a, b, rounds, seed, from = "0"] = process.argv.slice(2);
 function make(spec, rnd) {
-  const [kind, file, worlds = "48", wb = "0"] = spec.split(":");
+  const [kind, file, worlds = "48", wb = "0", pt = "0"] = spec.split(":");
   const net = JSON.parse(readFileSync(file, "utf8"));
   const plain = greedy(engine.decodeWeights(net));
   if (kind === "net") return plain;
-  return (s, v, moves) => { engine.setNet(net); return decideWithRollouts(v, { worlds: Number(worlds), top: 6, ms: 1e9, random: rnd, winBonus: Number(wb) }).m ?? plain(s, v, moves); };
+  return (s, v, moves) => { engine.setNet(net); return decideWithRollouts(v, { worlds: Number(worlds), top: 6, ms: 1e9, random: rnd, winBonus: Number(wb), perType: pt === "1" }).m ?? plain(s, v, moves); };
 }
 const A = make(a, seeded(11)), B = make(b, seeded(12));
 const perRound = []; let wins = 0, games = 0;
