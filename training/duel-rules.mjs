@@ -8,22 +8,22 @@ import { playRound } from "./round.mjs";
 
 const [a, b, rounds, seed, from = "0"] = process.argv.slice(2);
 function make(spec, rnd) {
-  const [kind, file, worlds = "48"] = spec.split(":");
+  const [kind, file, worlds = "48", wb = "0"] = spec.split(":");
   const net = JSON.parse(readFileSync(file, "utf8"));
   const plain = greedy(engine.decodeWeights(net));
   if (kind === "net") return plain;
-  return (s, v, moves) => { engine.setNet(net); return decideWithRollouts(v, { worlds: Number(worlds), top: 6, ms: 1e9, random: rnd }).m ?? plain(s, v, moves); };
+  return (s, v, moves) => { engine.setNet(net); return decideWithRollouts(v, { worlds: Number(worlds), top: 6, ms: 1e9, random: rnd, winBonus: Number(wb) }).m ?? plain(s, v, moves); };
 }
 const A = make(a, seeded(11)), B = make(b, seeded(12));
-const perRound = [];
+const perRound = []; let wins = 0, games = 0;
 for (let r = Number(from); r < Number(from) + Number(rounds); r++) {
   let tot = 0;
   for (const aSeat of [0, 1]) {
     const res = playRound(seeded(Number(seed) * 100000 + r), aSeat === 0 ? [A, B] : [B, A]);
-    for (const g of res) tot += g.winner === aSeat ? g.score : -g.score;
+    for (const g of res) { tot += g.winner === aSeat ? g.score : -g.score; games++; if (g.winner === aSeat) wins++; }
   }
   perRound.push(tot / 20);        // A 每局平均得分（两个座位平均）
 }
 const n = perRound.length, mean = perRound.reduce((x, y) => x + y, 0) / n;
 const sd = Math.sqrt(perRound.reduce((x, y) => x + (y - mean) ** 2, 0) / (n - 1));
-console.log(JSON.stringify({ rounds: n, games: n * 20, scorePerGame: +mean.toFixed(3), ci95: +(1.96 * sd / Math.sqrt(n)).toFixed(3), sum: perRound.reduce((x, y) => x + y, 0), sumsq: perRound.reduce((x, y) => x + y * y, 0) }));
+console.log(JSON.stringify({ rounds: n, games: n * 20, winRate: +(wins / games).toFixed(4), scorePerGame: +mean.toFixed(3), ci95: +(1.96 * sd / Math.sqrt(n)).toFixed(3), sum: perRound.reduce((x, y) => x + y, 0), sumsq: perRound.reduce((x, y) => x + y * y, 0) }));

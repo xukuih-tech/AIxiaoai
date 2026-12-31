@@ -27,7 +27,7 @@ function sampleOpponent(view, random) {
 }
 
 // 打出 first 之后模拟到结束，返回我方得分。
-function simulate(view, first, opponent) {
+function simulate(view, first, opponent, winBonus = 0) {
   const hands = [view.hand.slice(), opponent.slice()];
   const played = DECK_COUNTS.map((n, r) => n - view.hand[r] - view.unseen[r]);
   const passes = [(view.myPasses || []).slice(), (view.passes || []).slice()];
@@ -48,7 +48,7 @@ function simulate(view, first, opponent) {
       if (move.t === "炸弹") bombs[turn]++;
       if (!engine.sum(hands[turn])) {
         const score = winnerScore(engine.sum(hands[o]), bombs[turn], bombs[o]);
-        return turn === 0 ? score : -score;
+        return turn === 0 ? score + winBonus : -score - winBonus;   // 赢了额外加分、输了额外扣分：优先保证赢
       }
       last = move;
     } else { passes[turn].push({ combo: last }); last = null; }
@@ -58,7 +58,7 @@ function simulate(view, first, opponent) {
 
 // options: top 进入模拟的出法数；worlds 最多模拟几种对手牌；ms 思考时间上限；prior 模型原分数的权重
 export function decideWithRollouts(view, options = {}) {
-  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0 } = options;
+  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0 } = options;
   // margin：网络给第一名比第二名高出这么多分（单位：局分）就不再搜索，直接用网络的选择（0 = 关）。
   // early：已经模拟了至少 12 种对手牌，且领先者领先第二名超过 early 倍误差就提前结束（0 = 关）。
   const moves = engine.legal(view.hand, view.oppN, view.last, 6).filter(m => !view.forceSpadeThree || m.c[0] > 0);
@@ -73,7 +73,7 @@ export function decideWithRollouts(view, options = {}) {
   for (const item of list) item.hist = [];
   while (count < worlds && (count < 8 || Date.now() < end)) {
     const opponent = sampleOpponent(view, random);
-    for (const item of list) { const sc = simulate(view, item.m, opponent); item.total += sc; item.hist.push(sc); }
+    for (const item of list) { const sc = simulate(view, item.m, opponent, winBonus); item.total += sc; item.hist.push(sc); }
     count++;
     if (early > 0 && count >= 12 && count % 4 === 0 && list.length > 1) {
       const sorted = list.map(it => ({ it, b: it.total / count + prior * it.q * 20 })).sort((a, b) => b.b - a.b);

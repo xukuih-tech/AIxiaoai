@@ -1,0 +1,24 @@
+name: duel
+on: workflow_dispatch
+jobs:
+  duel:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+        wb: [0, 8, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: run
+        run: |
+          mkdir -p out
+          for k in 0 1 2 3; do
+            node training/duel-rules.mjs rollout:weights/base.json:48:${{ matrix.wb }} net:weights/base.json 4 4242 $(( ${{ matrix.shard }} * 16 + k * 4 )) > out/r$k.txt &
+          done
+          wait
+          cat out/*.txt | tee out/all.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "wb${{ matrix.wb }}-s${{ matrix.shard }}", path: out/all.txt }
