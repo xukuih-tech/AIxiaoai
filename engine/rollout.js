@@ -26,6 +26,23 @@ function sampleOpponent(view, random) {
   return hand;
 }
 
+// 如果对手手里是 world，按模型来看他打出过去那些牌的可能性（对数）。越符合越可能。
+function logLik(view, world, tau) {
+  let hand = world.slice(), ll = 0;
+  for (let i = view.oppPlays.length - 1; i >= 0; i--) {
+    const pl = view.oppPlays[i];
+    hand = hand.map((n, r) => n + pl.combo.c[r]);
+    if (engine.sum(hand) === pl.combo.n) continue;                         // 出完最后一手，没有选择
+    const v = { hand, unseen: DECK_COUNTS.map((n, r) => n - hand[r] - pl.playedBefore[r]), oppN: pl.myN, last: pl.last, passes: [] };
+    const moves = engine.legal(hand, pl.myN, pl.last, 6);
+    if (moves.length < 2) continue;
+    let chosen = -1; const qs = moves.map((m, j) => { if (chosen < 0 && m.t === pl.combo.t && m.c.every((x, r) => x === pl.combo.c[r])) chosen = j; return 20 * engine.value(v, m) / tau; });
+    if (chosen < 0) continue;
+    const mq = Math.max(...qs); ll += qs[chosen] - mq - Math.log(qs.reduce((a, x) => a + Math.exp(x - mq), 0));
+  }
+  return ll;
+}
+
 // 打出 first 之后模拟到结束，返回我方得分。
 function simulate(view, first, opponent, winBonus = 0) {
   const hands = [view.hand.slice(), opponent.slice()];
@@ -58,7 +75,8 @@ function simulate(view, first, opponent, winBonus = 0) {
 
 // options: top 进入模拟的出法数；worlds 最多模拟几种对手牌；ms 思考时间上限；prior 模型原分数的权重
 export function decideWithRollouts(view, options = {}) {
-  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0, perType = false } = options;
+  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0, perType = false, belief = 0, oversample = 3 } = options;
+  // belief：>0 时按对手已经打出的牌给猜测加权（数值是“温度”，单位：局分，越小越相信模型）；oversample：多猜几倍再按权重挑
   // margin：网络给第一名比第二名高出这么多分（单位：局分）就不再搜索，直接用网络的选择（0 = 关）。
   // early：已经模拟了至少 12 种对手牌，且领先者领先第二名超过 early 倍误差就提前结束（0 = 关）。
   const moves = engine.legal(view.hand, view.oppN, view.last, 6).filter(m => !view.forceSpadeThree || m.c[0] > 0);
@@ -73,8 +91,18 @@ export function decideWithRollouts(view, options = {}) {
   const end = Date.now() + ms;
   let count = 0;
   for (const item of list) item.hist = [];
+  let queue = null;
+  if (belief > 0 && view.oppPlays && view.oppPlays.length) {
+    const cand = [], lw = [];
+    for (let i = 0; i < worlds * oversample; i++) { const w = sampleOpponent(view, random); cand.push(w); lw.push(logLik(view, w, belief)); }
+    const mx = Math.max(...lw), cw = lw.map(x => Math.exp(x - mx)), tot = cw.reduce((a, b) => a + b, 0);
+    queue = []; const step = tot / worlds; let u = random() * step, acc = 0, k = 0;
+    for (let i = 0; i < cand.length && queue.length < worlds; i++) { acc += cw[i]; while (u < acc && queue.length < worlds) { queue.push(cand[i]); u += step; } }
+    while (queue.length < worlds) queue.push(cand[0]);
+    for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  }
   while (count < worlds && (count < 8 || Date.now() < end)) {
-    const opponent = sampleOpponent(view, random);
+    const opponent = queue ? queue[count] : sampleOpponent(view, random);
     for (const item of list) { const sc = simulate(view, item.m, opponent, winBonus); item.total += sc; item.hist.push(sc); }
     count++;
     if (early > 0 && count >= 12 && count % 4 === 0 && list.length > 1) {

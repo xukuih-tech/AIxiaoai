@@ -14,7 +14,7 @@ export function deal(random) {
 }
 // pick(seat, view, moves) 返回要出的牌。结果：赢家座位、赢家得分。
 export function play(hands, first, pick, opts = {}) {
-  const h = hands.map(a => a.slice()), played = Array(13).fill(0), passes = [[], []], bombs = [0, 0];
+  const h = hands.map(a => a.slice()), played = Array(13).fill(0), passes = [[], []], bombs = [0, 0], plays = [[], []];
   let turn = first, last = null, opening = !!opts.openWithSpadeThree;
   for (;;) {
     const o = 1 - turn; let moves = engine.legal(h[turn], engine.sum(h[o]), last, 6);
@@ -23,7 +23,8 @@ export function play(hands, first, pick, opts = {}) {
     if (!moves.length) { passes[turn].push({ combo: last }); last = null; turn = o; continue; }
     let m = moves.find(c => c.n === engine.sum(h[turn]));
     if (!m) m = moves.length === 1 ? moves[0] : pick(turn, { hand: h[turn],
-      unseen: DECK_COUNTS.map((n, i) => n - h[turn][i] - played[i]), oppN: engine.sum(h[o]), last, passes: passes[o], forceSpadeThree: forced }, moves);
+      unseen: DECK_COUNTS.map((n, i) => n - h[turn][i] - played[i]), oppN: engine.sum(h[o]), last, passes: passes[o], oppPlays: plays[o], forceSpadeThree: forced }, moves);
+    plays[turn].push({ combo: m, last, playedBefore: played.slice(), myN: engine.sum(h[o]) });
     for (let i = 0; i < 13; i++) { h[turn][i] -= m.c[i]; played[i] += m.c[i]; }
     if (m.t === "炸弹") bombs[turn]++;
     if (!engine.sum(h[turn])) return { winner: turn, score: winnerScore(engine.sum(h[o]), bombs[turn], bombs[o]) };
