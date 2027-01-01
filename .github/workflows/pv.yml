@@ -1,0 +1,15 @@
+name: perfect-info critic experiment
+on: workflow_dispatch
+jobs:
+  pv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - run: nproc && free -g | head -2
+      - run: python training/pv_train.py work

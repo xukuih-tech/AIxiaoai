@@ -5,10 +5,16 @@ import engine from "../engine/engine.js";
 import { decideWithRollouts } from "../engine/rollout.js";
 import { seeded, greedy } from "./game.mjs";
 import { playRound } from "./round.mjs";
+import { loadQ, pimcPick } from "../engine/qfull.js";
 
 const [a, b, rounds, seed, from = "0"] = process.argv.slice(2);
 function make(spec, rnd) {
   const [kind, file, worlds = "48", wb = "0", pt = "0", bl = "0"] = spec.split(":");
+  if (kind === "pimc") {      // pimc:qfull.json:worlds:prior   （基础网络取环境变量 BASE）
+    const Q = loadQ(JSON.parse(readFileSync(file, "utf8"))), base = JSON.parse(readFileSync(process.env.BASE || "weights/base.json", "utf8"));
+    const plainB = greedy(engine.decodeWeights(base));
+    return (s, v, moves) => { engine.setNet(base); return pimcPick(Q, v, moves, { worlds: Number(worlds), prior: Number(wb), random: rnd }) ?? plainB(s, v, moves); };
+  }
   const net = JSON.parse(readFileSync(file, "utf8"));
   const plain = greedy(engine.decodeWeights(net));
   if (kind === "net") return plain;

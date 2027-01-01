@@ -10,7 +10,7 @@ const policy = (view, moves) => {
 };
 
 // 猜一手对手牌。对手“不要”过的牌型，按能管必须管，他当时一定管不上。
-function sampleOpponent(view, random) {
+export function sampleOpponent(view, random) {
   const pool = view.unseen.flatMap((n, r) => Array(n).fill(r));
   let hand;
   for (let tries = 0; tries < 100; tries++) {

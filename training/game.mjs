@@ -23,7 +23,7 @@ export function play(hands, first, pick, opts = {}) {
     if (!moves.length) { passes[turn].push({ combo: last }); last = null; turn = o; continue; }
     let m = moves.find(c => c.n === engine.sum(h[turn]));
     if (!m) m = moves.length === 1 ? moves[0] : pick(turn, { hand: h[turn],
-      unseen: DECK_COUNTS.map((n, i) => n - h[turn][i] - played[i]), oppN: engine.sum(h[o]), last, passes: passes[o], oppPlays: plays[o], forceSpadeThree: forced }, moves);
+      unseen: DECK_COUNTS.map((n, i) => n - h[turn][i] - played[i]), oppN: engine.sum(h[o]), last, passes: passes[o], oppPlays: plays[o], oppHand: h[o], forceSpadeThree: forced }, moves);
     plays[turn].push({ combo: m, last, playedBefore: played.slice(), myN: engine.sum(h[o]) });
     for (let i = 0; i < 13; i++) { h[turn][i] -= m.c[i]; played[i] += m.c[i]; }
     if (m.t === "炸弹") bombs[turn]++;
