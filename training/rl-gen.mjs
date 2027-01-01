@@ -12,14 +12,14 @@ const curNet = JSON.parse(readFileSync(curFile, "utf8"));
 engine.setNet(curNet);
 const curPick = greedy(engine.decodeWeights(curNet));
 const bestPick = greedy(engine.decodeWeights(JSON.parse(readFileSync(bestFile, "utf8"))));
-const random = seeded(Number(seed)), fd = openSync(out, "w"), eps = Number(epsilon);
+const random = seeded(Number(seed)), fd = openSync(out, "w"), eps = Number(epsilon), keep = Number(process.env.KEEP ?? 1);
 for (let r = 0; r < Number(rounds); r++) {
   const vsBest = random() < Number(league), mine = r % 2;
   let samples = [[], []];
   const pick = seat => (s, view, moves) => {
     if (vsBest && seat !== mine) return bestPick(s, view, moves);
     const m = random() < eps ? moves[Math.floor(random() * moves.length)] : curPick(s, view, moves);
-    samples[s].push(engine.encode(view, m));
+    if (keep >= 1 || random() < keep) samples[s].push(engine.encode(view, m));
     return m;
   };
   playRound(random, [pick(0), pick(1)], 10, {

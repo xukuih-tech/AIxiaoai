@@ -1,0 +1,69 @@
+name: RL parallel
+on:
+  workflow_dispatch:
+    inputs:
+      remaining: { description: "还要跑几轮", default: "6" }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: rl2, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - name: Generate self-play data
+        env: { KEEP: "0.08" }
+        run: |
+          mkdir -p out
+          R=${{ github.run_number }}; S=${{ matrix.shard }}
+          for k in 0 1 2 3; do
+            node training/rl-gen.mjs weights/cur.json weights/best.json 9000 $(( R * 1000 + S * 4 + k )) 0.05 0 out/r$k.bin &
+          done
+          wait
+          python - <<'PY'
+          import numpy as np, glob
+          x = np.concatenate([np.fromfile(f, np.float32).reshape(-1, 355).astype(np.float16) for f in sorted(glob.glob("out/r*.bin"))])
+          np.savez_compressed("out/rows-${{ matrix.shard }}.npz", x=x); print(len(x))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: "rows-${{ matrix.shard }}", path: "out/*.npz", retention-days: 1 }
+  train:
+    needs: gen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: { pattern: "rows-*", path: data, merge-multiple: true }
+      - name: Train and gate
+        run: python training/rl_round.py data ${{ github.run_number }}
+      - name: Save weights and log
+        if: always()
+        run: |
+          git config user.name "train-bot"; git config user.email "train-bot@users.noreply.github.com"
+          git add weights results
+          git commit -m "rl2 round ${{ github.run_number }}" || echo "nothing to commit"
+          git pull --rebase -X ours origin ${{ github.ref_name }} || true
+          git push || true
+      - name: Next round
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          N=${{ github.event.inputs.remaining || 1 }}
+          if [ "$N" -gt 1 ]; then gh workflow run rl2.yml --ref ${{ github.ref_name }} -f remaining=$((N-1)); fi
