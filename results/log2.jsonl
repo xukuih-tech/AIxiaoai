@@ -1,1 +1,2 @@
 {"round": 1, "files": 20, "rows": 4042134, "steps": 986, "loss": 0.0953, "trainSec": 33, "candVsBest": {"scorePerGame": -0.274, "ci95": 0.046, "games": 80000}, "reverted": true, "totalSec": 80, "time": "2027-01-01 18:24:32"}
+{"round": 2, "files": 20, "rows": 4063121, "steps": 990, "loss": 0.1017, "trainSec": 34, "candVsBest": {"scorePerGame": -0.185, "ci95": 0.04, "games": 80000}, "reverted": true, "totalSec": 81, "time": "2027-01-01 18:35:55"}
