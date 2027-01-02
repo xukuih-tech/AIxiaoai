@@ -1,1 +1,2 @@
 {"round": 1, "groups": 278346, "steps": 1078, "agreeBefore": 0.637, "agreeAfter": 0.595, "trainSec": 21, "candVsBest": {"scorePerGame": -0.175, "ci95": 0.045, "games": 80000}, "reverted": true, "totalSec": 98, "time": "2027-01-02 08:42:59"}
+{"round": 2, "groups": 272705, "steps": 1056, "agreeBefore": 0.618, "agreeAfter": 0.597, "trainSec": 21, "candVsBest": {"scorePerGame": -0.196, "ci95": 0.045, "games": 80000}, "reverted": true, "totalSec": 97, "time": "2027-01-02 08:54:39"}
