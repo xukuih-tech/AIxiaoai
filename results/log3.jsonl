@@ -5,3 +5,4 @@
 {"round": 5, "files": 20, "rows": 1291832, "steps": 630, "loss": 0.0097, "trainSec": 12, "candVsBest": {"scorePerGame": -0.583, "ci95": 0.053, "games": 80000}, "reverted": true, "totalSec": 87, "time": "2027-01-02 03:57:52"}
 {"round": 6, "files": 20, "rows": 1125032, "steps": 548, "loss": 0.0095, "trainSec": 14, "candVsBest": {"scorePerGame": -0.596, "ci95": 0.053, "games": 80000}, "reverted": true, "totalSec": 85, "time": "2027-01-02 04:09:21"}
 {"round": 7, "files": 20, "rows": 1173570, "steps": 572, "loss": 0.009, "trainSec": 18, "candVsBest": {"scorePerGame": -0.527, "ci95": 0.053, "games": 80000}, "reverted": true, "totalSec": 108, "time": "2027-01-02 04:21:04"}
+{"round": 8, "files": 20, "rows": 1101770, "steps": 536, "loss": 0.0095, "trainSec": 9, "candVsBest": {"scorePerGame": -0.552, "ci95": 0.052, "games": 80000}, "reverted": true, "totalSec": 58, "time": "2027-01-02 04:32:12"}
