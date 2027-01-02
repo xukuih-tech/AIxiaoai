@@ -1,2 +1,6 @@
 {"round": 1, "groups": 278346, "steps": 1078, "agreeBefore": 0.637, "agreeAfter": 0.595, "trainSec": 21, "candVsBest": {"scorePerGame": -0.175, "ci95": 0.045, "games": 80000}, "reverted": true, "totalSec": 98, "time": "2027-01-02 08:42:59"}
 {"round": 2, "groups": 272705, "steps": 1056, "agreeBefore": 0.618, "agreeAfter": 0.597, "trainSec": 21, "candVsBest": {"scorePerGame": -0.196, "ci95": 0.045, "games": 80000}, "reverted": true, "totalSec": 97, "time": "2027-01-02 08:54:39"}
+{"round": 4, "lr": 1e-05, "groups": 230650, "steps": 892, "agreeBefore": 0.628, "agreeAfter": 0.607, "candVsBest": {"scorePerGame": -0.16, "ci95": 0.056, "games": 40000}, "time": "2027-01-02 09:13:05"}
+{"round": 4, "lr": 3e-06, "groups": 230650, "steps": 892, "agreeBefore": 0.628, "agreeAfter": 0.614, "candVsBest": {"scorePerGame": -0.048, "ci95": 0.039, "games": 40000}, "time": "2027-01-02 09:13:58"}
+{"round": 4, "lr": 1e-06, "groups": 230650, "steps": 892, "agreeBefore": 0.628, "agreeAfter": 0.622, "candVsBest": {"scorePerGame": -0.003, "ci95": 0.025, "games": 40000}, "time": "2027-01-02 09:14:50"}
+{"round": 4, "lr": 1e-06, "groups": 230650, "steps": 892, "agreeBefore": 0.628, "agreeAfter": 0.622, "candVsBest": {"scorePerGame": -0.003, "ci95": 0.025, "games": 40000}, "reverted": true, "totalSec": 161, "time": "2027-01-02 09:14:50"}
