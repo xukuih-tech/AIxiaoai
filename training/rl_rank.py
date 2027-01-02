@@ -79,28 +79,35 @@ parts = [np.load(f) for f in files]
 X = np.concatenate([p["x"] for p in parts]); T = np.concatenate([p["t"] for p in parts]); KIND = np.concatenate([p["kind"] for p in parts]); FIRST = np.concatenate([p["first"] for p in parts])
 gstart = np.flatnonzero(FIRST); glen = np.diff(np.append(gstart, len(X))); NG = len(gstart)
 cur, best, base = (os.path.join(W, n) for n in ("cur.json", "best.json", "base.json"))
-params = load(cur); m = [np.zeros_like(p) for p in params]; v = [np.zeros_like(p) for p in params]
-rng = np.random.default_rng(RND); step = 0
-perm = rng.permutation(NG); H = min(2000, NG // 10); hold, tr = perm[:H], perm[H:]
-a0 = agree(params, X, T, KIND, gstart, glen, hold)
-for ep in range(EPOCHS):
-    order = rng.permutation(tr)
-    for i in range(0, len(order) - G + 1, G):
-        x, t, cm, starts = batch(X, T, KIND, gstart, glen, order[i:i + G]); step += 1
-        a, b, c, o = forward(params, x)
-        p = segsoftmax(t * 20 / TAU, starts, cm); q = segsoftmax(o * 20 / TAU, starts, cm)
-        d = np.where(cm, (q - p) * 20 / TAU / G + WABS * 2 * (o - t) / len(o), 2 * (o - t) / len(o))   # 候选：排名+绝对值；anchor：保持原判断
-        for k, g in enumerate(backward(params, x, a, b, c, d)):
-            m[k] = .9 * m[k] + .1 * g; v[k] = .999 * v[k] + .001 * g * g
-            params[k] -= LR * (m[k] / (1 - .9 ** step)) / (np.sqrt(v[k] / (1 - .999 ** step)) + 1e-8)
-a1 = agree(params, X, T, KIND, gstart, glen, hold)
-cand = os.path.join(W, "cand.json"); save(params, cand); tt = time.time() - t0
-r = duel(cand, best, EVALROUNDS, 7300000 + RND)
-rec = {"round": RND, "groups": int(NG), "steps": step, "agreeBefore": round(a0, 3), "agreeAfter": round(a1, 3), "trainSec": round(tt), "candVsBest": r}
-if r["scorePerGame"] - r["ci95"] > 0:
+perm = np.random.default_rng(RND).permutation(NG); H = min(2000, NG // 10); hold, tr = perm[:H], perm[H:]
+p0 = load(cur); a0 = agree(p0, X, T, KIND, gstart, glen, hold)
+LRS = [float(x) for x in os.environ.get("LRS", str(LR)).split(",")]
+results = []
+for lr_ in LRS:
+    params = [p.copy() for p in p0]; m = [np.zeros_like(p) for p in params]; v = [np.zeros_like(p) for p in params]
+    rng = np.random.default_rng(RND); step = 0
+    for ep in range(EPOCHS):
+        order = rng.permutation(tr)
+        for i in range(0, len(order) - G + 1, G):
+            x, t, cm, starts = batch(X, T, KIND, gstart, glen, order[i:i + G]); step += 1
+            a, b, c, o = forward(params, x)
+            p = segsoftmax(t * 20 / TAU, starts, cm); q = segsoftmax(o * 20 / TAU, starts, cm)
+            d = np.where(cm, (q - p) * 20 / TAU / G + WABS * 2 * (o - t) / len(o), 2 * (o - t) / len(o))
+            for k, g in enumerate(backward(params, x, a, b, c, d)):
+                m[k] = .9 * m[k] + .1 * g; v[k] = .999 * v[k] + .001 * g * g
+                params[k] -= lr_ * (m[k] / (1 - .9 ** step)) / (np.sqrt(v[k] / (1 - .999 ** step)) + 1e-8)
+    a1 = agree(params, X, T, KIND, gstart, glen, hold)
+    cand = os.path.join(W, f"cand{lr_}.json"); save(params, cand)
+    r = duel(cand, best, EVALROUNDS, 7300000 + RND)
+    rec = {"round": RND, "lr": lr_, "groups": int(NG), "steps": step, "agreeBefore": round(a0, 3), "agreeAfter": round(a1, 3), "candVsBest": r}
+    results.append((r["scorePerGame"], r["ci95"], cand, rec))
+    if len(LRS) > 1: log(dict(rec))
+results.sort(key=lambda x: -x[0]); sc, ci, cand, rec = results[0]
+if sc - ci > 0:
     shutil.copy(cand, best); shutil.copy(cand, cur); rec["promoted"] = True; rec["bestVsBase"] = duel(best, base, EVALROUNDS, 7400000 + RND)
-elif r["scorePerGame"] > 0:
+elif sc > 0:
     shutil.copy(cand, cur); rec["kept"] = True
 else:
     shutil.copy(best, cur); rec["reverted"] = True
-os.remove(cand); rec["totalSec"] = round(time.time() - t0); log(rec)
+for _, _, c_, _ in results: os.remove(c_)
+rec["totalSec"] = round(time.time() - t0); log(rec)

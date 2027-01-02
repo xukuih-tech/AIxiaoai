@@ -51,7 +51,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "rows-*", path: data, merge-multiple: true }
       - name: Train and gate
-        run: LR=3e-5 EPOCHS=2 LOGNAME=log4.jsonl python training/rl_rank.py data ${{ github.run_number }}
+        run: LRS=1e-5,3e-6,1e-6 EPOCHS=2 EVALROUNDS=2000 LOGNAME=log4.jsonl python training/rl_rank.py data ${{ github.run_number }}
       - name: Save weights and log
         if: always()
         run: |
