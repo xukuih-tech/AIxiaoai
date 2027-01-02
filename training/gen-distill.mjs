@@ -17,8 +17,16 @@ let games = 0;
 const pick = (s, view, moves) => {
   const r = decideWithRollouts(view, { worlds: Number(worlds), top: 5, perType: true, ms: 1e9, random });
   if (r.list && r.list.length > 1 && random() < kp) {
-    for (const it of r.list) {
-      const row = new Float32Array(355); row.set(engine.encode(view, it.m)); row[354] = it.pts / 20; writeSync(fd, row);
+    // 候选出法：目标 = 搜索算出的平均得分/20，同一局面的几行连在一起（第一行 first=1）
+    r.list.forEach((it, i) => {
+      const row = new Float32Array(357); row.set(engine.encode(view, it.m)); row[354] = it.pts / 20; row[355] = 0; row[356] = i === 0 ? 1 : 0; writeSync(fd, row);
+    });
+    // 没被搜索的出法：目标 = 现在这个网络自己的判断（训练时只是让它们别变）
+    const inList = new Set(r.list.map(it => it.m));
+    const others = engine.legal(view.hand, view.oppN, view.last, 6).filter(m => !inList.has(m) && (!view.forceSpadeThree || m.c[0] > 0));
+    for (let k = 0; k < 3 && others.length; k++) {
+      const m = others.splice(Math.floor(random() * others.length), 1)[0];
+      const row = new Float32Array(357); row.set(engine.encode(view, m)); row[354] = engine.value(view, m); row[355] = 1; row[356] = 0; writeSync(fd, row);
     }
   }
   if (random() < eps) return moves[Math.floor(random() * moves.length)];
