@@ -44,7 +44,7 @@ function logLik(view, world, tau) {
 }
 
 // 打出 first 之后模拟到结束，返回我方得分。
-function simulate(view, first, opponent, winBonus = 0) {
+function simulate(view, first, opponent, winBonus = 0, deep = null) {
   const hands = [view.hand.slice(), opponent.slice()];
   const played = DECK_COUNTS.map((n, r) => n - view.hand[r] - view.unseen[r]);
   const passes = [(view.myPasses || []).slice(), (view.passes || []).slice()];
@@ -56,6 +56,11 @@ function simulate(view, first, opponent, winBonus = 0) {
       const moves = engine.legal(hands[turn], engine.sum(hands[o]), last, 6);
       if (!moves.length) { passes[turn].push({ combo: last }); last = null; turn = o; continue; }
       move = moves.find(c => c.n === engine.sum(hands[turn]));
+      if (!move && deep && turn === 0 && moves.length > 1 && engine.sum(hands[0]) <= deep.maxHand && engine.sum(hands[1]) <= deep.maxHand) {
+        // 残局多想一层：在这个分支里，我方这一手也做一次小搜索（只用我此刻看得到的信息）
+        const iv = { hand: hands[0], unseen: DECK_COUNTS.map((n, r) => n - hands[0][r] - played[r]), oppN: engine.sum(hands[1]), last, passes: passes[1], myPasses: passes[0] };
+        move = decideWithRollouts(iv, { worlds: deep.worlds, top: deep.top, ms: 1e9, random: deep.random, winBonus }).m;
+      }
       if (!move) move = moves.length === 1 ? moves[0] : policy({ hand: hands[turn],
         unseen: DECK_COUNTS.map((n, r) => n - hands[turn][r] - played[r]),
         oppN: engine.sum(hands[o]), last, passes: passes[o] }, moves);
@@ -75,7 +80,8 @@ function simulate(view, first, opponent, winBonus = 0) {
 
 // options: top 进入模拟的出法数；worlds 最多模拟几种对手牌；ms 思考时间上限；prior 模型原分数的权重
 export function decideWithRollouts(view, options = {}) {
-  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0, perType = false, belief = 0, oversample = 3 } = options;
+  const { top = 5, worlds = 48, ms = 1500, prior = 0.5, random = Math.random, margin = 0, early = 0, winBonus = 0, perType = false, belief = 0, oversample = 3, deepHand = 0, deepWorlds = 8, deepTop = 3 } = options;
+  const deep = deepHand > 0 ? { maxHand: deepHand, worlds: deepWorlds, top: deepTop, random } : null;
   // belief：>0 时按对手已经打出的牌给猜测加权（数值是“温度”，单位：局分，越小越相信模型）；oversample：多猜几倍再按权重挑
   // margin：网络给第一名比第二名高出这么多分（单位：局分）就不再搜索，直接用网络的选择（0 = 关）。
   // early：已经模拟了至少 12 种对手牌，且领先者领先第二名超过 early 倍误差就提前结束（0 = 关）。
@@ -103,7 +109,7 @@ export function decideWithRollouts(view, options = {}) {
   }
   while (count < worlds && (count < 8 || Date.now() < end)) {
     const opponent = queue ? queue[count] : sampleOpponent(view, random);
-    for (const item of list) { const sc = simulate(view, item.m, opponent, winBonus); item.total += sc; item.hist.push(sc); }
+    for (const item of list) { const sc = simulate(view, item.m, opponent, winBonus, deep); item.total += sc; item.hist.push(sc); }
     count++;
     if (early > 0 && count >= 12 && count % 4 === 0 && list.length > 1) {
       const sorted = list.map(it => ({ it, b: it.total / count + prior * it.q * 20 })).sort((a, b) => b.b - a.b);
