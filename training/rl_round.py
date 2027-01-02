@@ -10,7 +10,7 @@ DATA, RND = sys.argv[1], int(sys.argv[2])
 E = lambda k, d: type(d)(os.environ.get(k, d))
 LR, BATCH, EPOCHS, EVALROUNDS = E("LR", 1e-5), E("BATCH", 8192), E("EPOCHS", 2), E("EVALROUNDS", 4000)
 PROCS = os.cpu_count() or 2
-W = os.path.join(ROOT, "weights"); LOG = os.path.join(ROOT, "results", "log2.jsonl")
+W = os.path.join(ROOT, "weights"); LOG = os.path.join(ROOT, "results", os.environ.get("LOGNAME", "log2.jsonl"))
 SHAPES = [(354, 256), (256,), (256, 128), (128,), (128, 128), (128,), (128, 1), (1,)]
 
 def load(path):
